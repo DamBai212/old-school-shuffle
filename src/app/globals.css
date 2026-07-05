@@ -38,6 +38,10 @@ body {
   font-family: var(--sans);
 }
 
+body[data-editorial-preview-open="true"] {
+  padding-bottom: 9.5rem;
+}
+
 body::before {
   content: "";
   position: fixed;
@@ -737,6 +741,147 @@ h3 {
   font-size: 0.92rem;
   line-height: 1.6;
   color: rgba(242, 235, 224, 0.72);
+}
+
+.editorial-player-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 50;
+  width: min(1180px, calc(100% - 1rem));
+  transform: translateX(-50%);
+  border: 1px solid rgba(30, 215, 96, 0.16);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at top right, rgba(30, 215, 96, 0.16), transparent 26%),
+    linear-gradient(145deg, rgba(24, 24, 24, 0.96), rgba(10, 10, 10, 0.96)),
+    rgba(10, 10, 10, 0.96);
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+}
+
+.editorial-player-shell {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) auto;
+  padding: 1rem 1.1rem;
+}
+
+.editorial-player-copy,
+.editorial-player-note {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.editorial-player-kicker,
+.editorial-player-label,
+.editorial-player-meta {
+  margin: 0;
+  font-family: var(--sans);
+  text-transform: uppercase;
+}
+
+.editorial-player-kicker,
+.editorial-player-label {
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  color: var(--accent-soft);
+}
+
+.editorial-player-copy strong {
+  font-size: 1.2rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--foam);
+}
+
+.editorial-player-meta {
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: rgba(247, 242, 235, 0.62);
+}
+
+.editorial-player-note p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: rgba(247, 242, 235, 0.76);
+}
+
+.editorial-player-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.editorial-player-control,
+.editorial-player-link,
+.editorial-player-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease;
+}
+
+.editorial-player-control,
+.editorial-player-dismiss {
+  cursor: pointer;
+}
+
+.editorial-player-control {
+  border: 1px solid rgba(30, 215, 96, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--foam);
+}
+
+.editorial-player-control:hover,
+.editorial-player-control:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(30, 215, 96, 0.28);
+  background: rgba(30, 215, 96, 0.12);
+}
+
+.editorial-player-control-active {
+  border-color: rgba(30, 215, 96, 0.22);
+  background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+  color: #041109;
+}
+
+.editorial-player-link {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--foam);
+}
+
+.editorial-player-link:hover,
+.editorial-player-link:focus-visible,
+.editorial-player-dismiss:hover,
+.editorial-player-dismiss:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.editorial-player-dismiss {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: rgba(247, 242, 235, 0.72);
 }
 
 .spotify-card {
@@ -1992,12 +2137,25 @@ h3 {
     margin: 0 auto;
   }
 
+  .editorial-player-shell {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+
+  .editorial-player-actions {
+    justify-content: flex-start;
+  }
+
   .editorial-preview {
     padding: 0.9rem;
   }
 }
 
 @media (max-width: 560px) {
+  body[data-editorial-preview-open="true"] {
+    padding-bottom: 15rem;
+  }
+
   .brand-mark {
     font-size: 2.8rem;
   }
@@ -2034,6 +2192,18 @@ h3 {
   }
 
   .spotify-preview-button {
+    width: 100%;
+  }
+
+  .editorial-player-dock {
+    bottom: 0.5rem;
+    width: min(100% - 0.75rem, 1180px);
+  }
+
+  .editorial-player-actions,
+  .editorial-player-control,
+  .editorial-player-link,
+  .editorial-player-dismiss {
     width: 100%;
   }
 

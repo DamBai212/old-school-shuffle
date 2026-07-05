@@ -18,6 +18,7 @@ that. If you want a blank corporate shell, it is definitely not that.
 - Topic signal pages under `/posts/tag/[slug]`
 - A full listening-room route at `/playlist`
 - Dedicated editorial mix pages under `/playlist/[slug]`
+- A persistent bottom playback deck so the room preview can follow you while you browse
 - Built-in original audio sketches for the editorial queue, even without Spotify
 - An optional Spotify spotlight for pulling in one real public playlist with sample previews when available
 - Shareable listening-room filters for exploring the local queue by turn, lane, artist, or story
@@ -72,7 +73,8 @@ the app falls back to the built-in editorial playlist content.
 That built-in queue now includes original in-repo audio sketches for each major
 turn of the night, so the site can still play sound locally even before Spotify
 is configured. The homepage and story pages also use those pairings to present
-posts more like old music-blog entries that were "posted with" a matching sound.
+posts more like old music-blog entries that were "posted with" a matching sound,
+and the preview deck can stay with you as you move between pages.
 
 ## Environment Variables
 
@@ -198,6 +200,7 @@ The app is exposed on `http://localhost:3000`, and health checks are available a
     |-- components/
     |   |-- archive-explorer.tsx
     |   |-- editorial-preview-button.tsx
+    |   |-- editorial-preview-player.tsx
     |   |-- playlist-explorer.tsx
     |   |-- spotify-preview-queue.tsx
     |   |-- shuffle-playlist.tsx

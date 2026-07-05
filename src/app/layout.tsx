@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { EditorialPreviewPlayerProvider } from "@/components/editorial-preview-player";
 import "./globals.css";
 
 const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Old School Shuffle";
@@ -17,7 +18,9 @@ type RootLayoutProps = {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <EditorialPreviewPlayerProvider>{children}</EditorialPreviewPlayerProvider>
+      </body>
     </html>
   );
 }

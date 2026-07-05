@@ -220,6 +220,10 @@ export function getPlaylistTracks() {
   return playlistTracks;
 }
 
+export function getPlaylistTrackId(track: Pick<PlaylistTrack, "title" | "artist">) {
+  return `${slugifyValue(track.title)}-${slugifyValue(track.artist)}`;
+}
+
 export function getPlaylistMomentTitle(slug: PlaylistMomentSlug) {
   return playlistMomentNotes[slug].title;
 }

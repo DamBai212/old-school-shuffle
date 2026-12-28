@@ -129,6 +129,9 @@ Coverage focuses on the app's actual logic rather than markup:
   sort order, archive-index boundary behavior, and slug/query-string helpers
 - `src/components/shuffle-playlist.test.tsx` — the Fisher-Yates shuffle (returns
   a permutation, never mutates its input) and the reshuffle interaction
+- `src/lib/spotify.test.ts` — the Spotify client against a mocked `fetch`: config
+  states, playlist-ID normalization, token caching, null-track filtering, and
+  failure handling
 - `src/components/archive-explorer.test.tsx` — search and lane-filter behavior
   in the archive UI
 
@@ -170,8 +173,9 @@ or pagination well before the archive grows into the hundreds of posts.
 `src/lib/spotify.ts` returns a typed `ready | missing-config | error` state instead of
 throwing, and `SpotifySpotlight` renders a useful card for each. Local "room sketch"
 audio in `public/audio/` backs the preview deck, so the site builds, deploys, and plays
-sound with zero credentials. The tradeoff: the Spotify path can only be exercised with
-real credentials, so the happy path is not covered by automated tests.
+sound with zero credentials. The tradeoff: the Spotify client is tested against a mocked
+`fetch`, not the live API, so a change in Spotify's response shape would only show up
+with real credentials.
 
 ## Docker
 
@@ -234,7 +238,9 @@ The app is exposed on `http://localhost:3000`, and health checks are available a
     |   |-- playlist.ts
     |   |-- posts.ts
     |   `-- posts.test.ts
-    |-- lib/spotify.ts
+    |-- lib/
+    |   |-- spotify.ts
+    |   `-- spotify.test.ts
     `-- test/
         `-- setup.ts
 ```
@@ -244,5 +250,4 @@ The app is exposed on `http://localhost:3000`, and health checks are available a
 - connect the editorial content to a CMS or content collection workflow
 - expand the archive with more posts, multi-select filters, or issue-based navigation
 - add Spotify Authorization Code with PKCE for personal libraries
-- add tests for the Spotify client with a mocked `fetch`
 - move archive search server-side once the post count outgrows client-side filtering

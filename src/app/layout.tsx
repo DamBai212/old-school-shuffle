@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { EditorialPreviewPlayerProvider } from "@/components/editorial-preview-player";
 import "./globals.css";
 
 const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Old School Shuffle";
@@ -7,7 +8,7 @@ const siteName = process.env.NEXT_PUBLIC_SITE_NAME ?? "Old School Shuffle";
 export const metadata: Metadata = {
   title: siteName,
   description:
-    "Independent after-hours dispatches, floor reports, and a shuffle-led club playlist built with Next.js."
+    "Playlist-led music writing, curated listening queues, and a stream-shaped after-hours blog built with Next.js."
 };
 
 type RootLayoutProps = {
@@ -17,7 +18,9 @@ type RootLayoutProps = {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <EditorialPreviewPlayerProvider>{children}</EditorialPreviewPlayerProvider>
+      </body>
     </html>
   );
 }

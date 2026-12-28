@@ -5,7 +5,8 @@
 Most club-night blog templates read like a corporate landing page with music words
 swapped in; Old School Shuffle is a Next.js editorial prototype that tries to make
 the page itself feel like 2AM — a front page, a filterable post archive, longform
-pieces, and a reshuffling playlist that behaves like a selector's queue.
+pieces, and a reshuffling playlist that behaves like a selector's queue, with an
+optional live Spotify playlist and original in-repo audio sketches.
 
 ## Demo
 
@@ -23,7 +24,10 @@ pieces, and a reshuffling playlist that behaves like a selector's queue.
 - Dynamic post pages under `/posts/[slug]`
 - Archive lane pages under `/posts/category/[slug]`
 - Topic signal pages under `/posts/tag/[slug]`
-- Dedicated playlist route at `/playlist` with a route map back into the archive
+- Listening room at `/playlist` with search and filters by turn, lane, artist, or linked story
+- Editorial mix pages under `/playlist/[slug]` (threshold, pressure, bridge, lights-up)
+- Persistent preview deck that plays original in-repo audio sketches, no Spotify needed
+- Optional Spotify spotlight: one live public playlist with sample previews and an embed
 - Strict TypeScript, ESLint, and GitHub Actions CI
 - Docker setup for running the app in a container
 
@@ -33,6 +37,8 @@ pieces, and a reshuffling playlist that behaves like a selector's queue.
 - React 18
 - TypeScript
 - ESLint
+- Spotify Web API (Client Credentials, server-side, optional)
+- Vitest and React Testing Library
 - Docker / Docker Compose
 
 ## Requirements
@@ -74,8 +80,24 @@ The app currently reads:
 
 - `NEXT_PUBLIC_SITE_NAME`
 - `NEXT_PUBLIC_TAGLINE`
+- `SPOTIFY_CLIENT_ID` (optional)
+- `SPOTIFY_CLIENT_SECRET` (optional)
+- `SPOTIFY_EDITORIAL_PLAYLIST_ID` (optional; a raw ID, a playlist URL, or a `spotify:playlist:` URI)
 
-Copy `.env.local.example` to `.env.local` and adjust values as needed.
+Copy `.env.local.example` to `.env.local` and adjust values as needed. The Spotify
+variables are commented out in the example file on purpose: leave them unset and the
+site runs fully on its built-in content.
+
+## Spotify Setup (optional)
+
+1. Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
+2. Uncomment the three `SPOTIFY_*` lines in `.env.local` and fill them in.
+3. Restart `npm run dev`.
+
+Secrets stay on the server; the app only fetches a public playlist snapshot
+(revalidated every 30 minutes). Spotify no longer returns `preview_url` for many
+tracks, so sample buttons disable themselves with "No sample" when it is missing.
+Personal playback, saved tracks, and user libraries are out of scope.
 
 ## Routes
 
@@ -84,7 +106,8 @@ Copy `.env.local.example` to `.env.local` and adjust values as needed.
 - `/posts/category/[slug]` for archive lanes by category
 - `/posts/tag/[slug]` for archive topics by tag
 - `/posts/[slug]` for individual stories
-- `/playlist` for the full booth queue
+- `/playlist` for the listening room and full queue
+- `/playlist/[slug]` for editorial mix pages
 - `/health` for container and uptime checks
 
 ## Scripts
@@ -106,6 +129,9 @@ Coverage focuses on the app's actual logic rather than markup:
   sort order, archive-index boundary behavior, and slug/query-string helpers
 - `src/components/shuffle-playlist.test.tsx` — the Fisher-Yates shuffle (returns
   a permutation, never mutates its input) and the reshuffle interaction
+- `src/lib/spotify.test.ts` — the Spotify client against a mocked `fetch`: config
+  states, playlist-ID normalization, token caching, null-track filtering, and
+  failure handling
 - `src/components/archive-explorer.test.tsx` — search and lane-filter behavior
   in the archive UI
 
@@ -143,6 +169,14 @@ the current archive size, but it ships the entire post list to the client and
 re-filters it on every keystroke — it would need to move to server-side search
 or pagination well before the archive grows into the hundreds of posts.
 
+**Spotify is an enhancement, never a dependency.**
+`src/lib/spotify.ts` returns a typed `ready | missing-config | error` state instead of
+throwing, and `SpotifySpotlight` renders a useful card for each. Local "room sketch"
+audio in `public/audio/` backs the preview deck, so the site builds, deploys, and plays
+sound with zero credentials. The tradeoff: the Spotify client is tested against a mocked
+`fetch`, not the live API, so a change in Spotify's response shape would only show up
+with real credentials.
+
 ## Docker
 
 The production image is a multi-stage build: dependencies and the Next.js build
@@ -173,6 +207,7 @@ The app is exposed on `http://localhost:3000`, and health checks are available a
 |-- package.json
 |-- package-lock.json
 |-- public/
+|   |-- audio/            (original room-sketch loops)
 |   `-- record.svg
 `-- src/
     |-- app/
@@ -181,7 +216,9 @@ The app is exposed on `http://localhost:3000`, and health checks are available a
     |   |-- icon.svg
     |   |-- layout.tsx
     |   |-- page.tsx
-    |   |-- playlist/page.tsx
+    |   |-- playlist/
+    |   |   |-- [slug]/page.tsx
+    |   |   `-- page.tsx
     |   `-- posts/
     |       |-- [slug]/page.tsx
     |       |-- category/[slug]/page.tsx
@@ -190,12 +227,20 @@ The app is exposed on `http://localhost:3000`, and health checks are available a
     |-- components/
     |   |-- archive-explorer.tsx
     |   |-- archive-explorer.test.tsx
+    |   |-- editorial-preview-button.tsx
+    |   |-- editorial-preview-player.tsx
+    |   |-- playlist-explorer.tsx
+    |   |-- spotify-preview-queue.tsx
+    |   |-- spotify-spotlight.tsx
     |   |-- shuffle-playlist.tsx
     |   `-- shuffle-playlist.test.tsx
     |-- content/
     |   |-- playlist.ts
     |   |-- posts.ts
     |   `-- posts.test.ts
+    |-- lib/
+    |   |-- spotify.ts
+    |   `-- spotify.test.ts
     `-- test/
         `-- setup.ts
 ```
@@ -204,5 +249,5 @@ The app is exposed on `http://localhost:3000`, and health checks are available a
 
 - connect the editorial content to a CMS or content collection workflow
 - expand the archive with more posts, multi-select filters, or issue-based navigation
-- add richer media treatments such as audio embeds or artist spotlights
+- add Spotify Authorization Code with PKCE for personal libraries
 - move archive search server-side once the post count outgrows client-side filtering

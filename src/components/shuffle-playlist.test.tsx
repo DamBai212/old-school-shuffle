@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { EditorialPreviewPlayerProvider } from "./editorial-preview-player";
 import { ShufflePlaylist, shuffleTracks } from "./shuffle-playlist";
 import type { PlaylistTrack } from "@/content/playlist";
 
@@ -47,13 +48,17 @@ describe("shuffleTracks", () => {
 describe("ShufflePlaylist", () => {
   it("shows the first track as now spinning and reshuffles on click", async () => {
     const user = userEvent.setup();
-    render(<ShufflePlaylist tracks={tracks} />);
+    render(
+      <EditorialPreviewPlayerProvider>
+        <ShufflePlaylist tracks={tracks} />
+      </EditorialPreviewPlayerProvider>
+    );
 
     expect(screen.getByText("Track 0")).toBeInTheDocument();
-    expect(screen.getByText("Drop #1")).toBeInTheDocument();
+    expect(screen.getByText("Spin #1")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /reshuffle room/i }));
+    await user.click(screen.getByRole("button", { name: /shuffle play/i }));
 
-    expect(screen.getByText("Drop #2")).toBeInTheDocument();
+    expect(screen.getByText("Spin #2")).toBeInTheDocument();
   });
 });
